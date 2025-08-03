@@ -70,6 +70,21 @@ These mappings also allow restarts to be super-quick - the Avato core is only do
 You can update Avato as new versions become available by simply running the command ```docker exec avato ant update``` while your Avato container is running, or from the HTML5 UI when the platoform/updates package is intalled.
 Other available Avato ant commands like "hot-deploy" can be executed in similar fashion - run ```docker exec avato ant help``` for more information.
 
+## Viewing Documentation with Mermaid Diagrams
+
+This documentation includes Mermaid diagrams for visual representation of architecture and workflows. To view these diagrams in VS Code:
+
+1. **Install the Mermaid extension**:
+   ```bash
+   code --install-extension bierner.markdown-mermaid
+   ```
+
+2. **Open markdown preview**:
+   - Press `Cmd+Shift+V` (Mac) or `Ctrl+Shift+V` (Windows/Linux) to preview
+   - Or press `Cmd+K V` (Mac) or `Ctrl+K V` (Windows/Linux) for side-by-side view
+
+The diagrams will render automatically in the preview. If you're viewing this on GitHub, the diagrams are already rendered.
+
 ## In Closing
 
 Please keep in mind the above steps are written with the intention of getting an instance of Avato running quickly as
