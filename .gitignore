@@ -1,0 +1,44 @@
+# IDE Settings
+.vscode/
+.idea/
+*.iml
+
+# Runtime/Generated Directories
+core/
+cache/
+staging/
+deploy/
+
+# Local Configuration (may contain secrets)
+properties/local/*.xml
+properties/local/*.txt
+!properties/local/*.example
+
+# Packages (runtime content)
+packages/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# Docker volumes (if running locally)
+docker-data/
+
+# Credentials and secrets
+*.crt
+*.key
+*.pem
+!properties/local/avato.crt  # Keep example cert
+
+# Backup files
+*.backup
+*.bak
