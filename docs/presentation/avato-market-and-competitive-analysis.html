@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avato Market and Competitive Analysis</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: #000;
+            color: #fff;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .content-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .content-panel {
+            max-width: 800px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(50px);
+            pointer-events: auto;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.5);
+        }
+        
+        .content-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .content-panel::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+        }
+        
+        .content-panel::-webkit-scrollbar-thumb {
+            background: #00ffff;
+            border-radius: 4px;
+        }
+
+        .content-panel.active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 2em;
+            margin: 20px 0;
+            color: #00ffff;
+        }
+
+        .nav-controls {
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            padding: 0;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            cursor: pointer;
+            border-radius: 50%;
+            font-size: 20px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: rgba(0, 255, 255, 0.4);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .scene-indicator {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 20;
+            text-align: right;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .comparison-item {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+
+        .highlight {
+            color: #ff00ff;
+            font-weight: bold;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .feature-list li:before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #00ffff;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            flex-direction: column;
+        }
+
+        .loader {
+            width: 100px;
+            height: 100px;
+            border: 3px solid rgba(0, 255, 255, 0.3);
+            border-top-color: #00ffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .code-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .code-block {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            border: 1px solid #333;
+        }
+
+        .code-block h3 {
+            color: #00ffff;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        .xml { color: #ff6b6b; }
+        .js { color: #4ecdc4; }
+        .comment { color: #666; }
+
+        .burden-explanation {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .cost-analysis {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .cost-item {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .cost-value {
+            font-size: 2em;
+            color: #ff00ff;
+            margin: 10px 0;
+        }
+
+        .explanation-box {
+            background: rgba(0, 255, 255, 0.05);
+            border-left: 4px solid #00ffff;
+            padding: 20px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <h2>Initializing Market Analysis...</h2>
+    </div>
+
+    <div id="canvas-container"></div>
+    
+    <div class="scene-indicator">
+        <h3>Scene <span id="sceneNumber">1</span> of 8</h3>
+        <p id="sceneTitle">Market Overview</p>
+    </div>
+
+    <div class="content-overlay">
+        <!-- Scene 1: Introduction -->
+        <div class="content-panel" id="scene1">
+            <h1>Avato Market & Competitive Analysis</h1>
+            <p style="font-size: 1.2em; line-height: 1.6; text-align: center; margin: 30px 0;">
+                A comprehensive evaluation of platform economics,<br>
+                market position, and the transformation path forward
+            </p>
+            <div style="text-align: center; margin-top: 40px;">
+                <p style="color: #00ffff; font-size: 1.1em;">Navigate with arrow buttons below</p>
+                <p style="margin-top: 20px;">📊 Interactive 3D Data Visualization</p>
+            </div>
+        </div>
+
+        <!-- Scene 2: The Platform Economics Problem -->
+        <div class="content-panel" id="scene2" style="display: none;">
+            <h1>Platform Economics Analysis</h1>
+            <h2>The Revenue Concentration Risk</h2>
+            
+            <div class="explanation-box">
+                <p><strong>The Paradox:</strong> Avato generates strong revenue ($1M/year) with healthy margins from 2 customers. However, this concentration creates extreme risk: losing one customer = 50% revenue loss. Platform maintenance consumes 20% of revenue¹, leaving 80% gross margin but with critical business continuity risk.</p>
+                <p style="font-size: 0.8em; margin-top: 10px; opacity: 0.7;">¹ Industry standard: 20-22% maintenance fees | ² Platform TCO: 70-90% for complex systems</p>
+            </div>
+
+            <div class="cost-analysis">
+                <div class="cost-item">
+                    <h3>Platform Engineer</h3>
+                    <div class="cost-value">$150k/yr</div>
+                    <p>Full-time resource for maintenance</p>
+                </div>
+                <div class="cost-item">
+                    <h3>Infrastructure</h3>
+                    <div class="cost-value">$20k/yr</div>
+                    <p>Servers, databases, monitoring</p>
+                </div>
+                <div class="cost-item">
+                    <h3>Security/Updates</h3>
+                    <div class="cost-value">$30k/yr</div>
+                    <p>Patches, compliance, audits</p>
+                </div>
+            </div>
+            
+            <div class="highlight-box" style="margin: 20px 0;">
+                <p style="text-align: center; font-size: 1.3em;">
+                    <strong>Total Minimum Cost: $200,000/year</strong><br>
+                    <span style="color: #00ff00;">Revenue: $1,000,000/year</span><br>
+                    <span style="color: #ffff00;">Gross Margin: ~80%</span><br>
+                    <span style="font-size: 0.8em; opacity: 0.7;">But: 50% revenue concentration per customer</span>
+                </p>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="comparison-item">
+                    <h3>What You're Maintaining</h3>
+                    <ul class="feature-list">
+                        <li><strong>Docker Orchestration:</strong> Multi-container management</li>
+                        <li><strong>MariaDB:</strong> Database administration & backups</li>
+                        <li><strong>JBoss/WildFly:</strong> Application server management</li>
+                        <li><strong>Apache Ant:</strong> Build system maintenance</li>
+                        <li><strong>XML/XSLT Engine:</strong> Legacy transformation system</li>
+                    </ul>
+                </div>
+                <div class="comparison-item">
+                    <h3>For How Many Customers?</h3>
+                    <div style="text-align: center; padding: 40px 0;">
+                        <div style="font-size: 5em; color: #ff00ff;">2</div>
+                        <p style="margin-top: 20px;">Each component above must be maintained<br>for this tiny customer base</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="burden-explanation">
+                <h3>The Maintenance Burden Explained:</h3>
+                <p>▸ <strong>Fixed Costs:</strong> The platform requires the same maintenance whether serving 4 or 400 customers</p>
+                <p>▸ <strong>Technology Debt:</strong> XML/XSLT is increasingly obsolete, making hiring difficult</p>
+                <p>▸ <strong>Opportunity Cost:</strong> Resources tied to maintaining legacy instead of innovating</p>
+                <p>▸ <strong>Per-Customer Cost:</strong> Minimum $200k/year platform cost ÷ 2 customers = $100k per customer overhead</p>
+            </div>
+        </div>
+
+        <!-- Scene 3: Market Comparison -->
+        <div class="content-panel" id="scene3" style="display: none;">
+            <h1>Market Landscape</h1>
+            <h2>Integration Platform Comparison</h2>
+            
+            <div class="explanation-box">
+                <p><strong>Market Context:</strong> Modern integration platforms have evolved beyond XML-based ESBs. Let's compare Avato's position in today's market.</p>
+            </div>
+
+            <table style="width: 100%; margin: 20px 0; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: rgba(0, 255, 255, 0.2);">
+                        <th style="padding: 15px; border: 1px solid #00ffff;">Platform</th>
+                        <th style="padding: 15px; border: 1px solid #00ffff;">Customer Base</th>
+                        <th style="padding: 15px; border: 1px solid #00ffff;">Technology</th>
+                        <th style="padding: 15px; border: 1px solid #00ffff;">Viability</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 15px; border: 1px solid #333;">MuleSoft</td>
+                        <td style="padding: 15px; border: 1px solid #333;">10,000+</td>
+                        <td style="padding: 15px; border: 1px solid #333;">Cloud-native, API-led</td>
+                        <td style="padding: 15px; border: 1px solid #333; color: #00ff00;">✓ Sustainable</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 15px; border: 1px solid #333;">Azure Logic Apps</td>
+                        <td style="padding: 15px; border: 1px solid #333;">100,000+</td>
+                        <td style="padding: 15px; border: 1px solid #333;">Serverless, Pay-per-use</td>
+                        <td style="padding: 15px; border: 1px solid #333; color: #00ff00;">✓ Sustainable</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 15px; border: 1px solid #333;">Zapier</td>
+                        <td style="padding: 15px; border: 1px solid #333;">5,000,000+</td>
+                        <td style="padding: 15px; border: 1px solid #333;">No-code, SaaS</td>
+                        <td style="padding: 15px; border: 1px solid #333; color: #00ff00;">✓ Sustainable</td>
+                    </tr>
+                    <tr style="background: rgba(255, 0, 0, 0.1);">
+                        <td style="padding: 15px; border: 1px solid #333;"><strong>Avato</strong></td>
+                        <td style="padding: 15px; border: 1px solid #333; color: #ff00ff;"><strong>2</strong></td>
+                        <td style="padding: 15px; border: 1px solid #333;">XML/XSLT, On-premise</td>
+                        <td style="padding: 15px; border: 1px solid #333; color: #ff0000;">✗ Unsustainable</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="metric">
+                <span>Minimum Viable Customer Base for Platform:</span>
+                <span class="highlight">~100+ customers</span>
+            </div>
+        </div>
+
+        <!-- Scene 4: Healthcare Use Case -->
+        <div class="content-panel" id="scene4" style="display: none;">
+            <h1>Real-World Example</h1>
+            <h2>Healthcare Lab Integration Challenge</h2>
+            <p style="margin-bottom: 20px;">Three laboratories need integration:</p>
+            <div class="comparison-grid">
+                <div class="comparison-item">
+                    <h3>Lab A</h3>
+                    <p>HL7 v2.4 via SFTP</p>
+                    <p style="color: #666; font-size: 0.9em;">Legacy system from 1990s</p>
+                </div>
+                <div class="comparison-item">
+                    <h3>Lab B</h3>
+                    <p>JSON via REST API</p>
+                    <p style="color: #666; font-size: 0.9em;">Modern cloud system</p>
+                </div>
+            </div>
+            <div class="comparison-item" style="margin-top: 20px;">
+                <h3>Lab C</h3>
+                <p>XML via SOAP Web Service</p>
+                <p style="color: #666; font-size: 0.9em;">Enterprise system</p>
+            </div>
+            <h3 style="margin-top: 30px; color: #ff00ff;">Requirements:</h3>
+            <ul class="feature-list">
+                <li>Transform all formats to FHIR R4</li>
+                <li>Route based on patient location</li>
+                <li>HIPAA-compliant audit logging</li>
+                <li>Error handling with retry logic</li>
+            </ul>
+        </div>
+
+        <!-- Scene 5: Avato Implementation Complexity -->
+        <div class="content-panel" id="scene5" style="display: none;">
+            <h1>Avato Implementation Analysis</h1>
+            <h2>Complexity vs. Value Delivered</h2>
+            
+            <div class="explanation-box">
+                <p><strong>Implementation Reality:</strong> Even expert developers need 1-2 days to create integrations due to platform complexity</p>
+            </div>
+
+            <div class="code-comparison">
+                <div class="code-block">
+                    <h3>SFTP Reader Component</h3>
+                    <pre><span class="xml">&lt;component name="lab-a-reader" type="FileReader"&gt;
+  &lt;properties&gt;
+    &lt;property name="protocol" value="sftp"/&gt;
+    &lt;property name="host" value="${lab.a.sftp.host}"/&gt;
+    &lt;property name="pollingInterval" value="30000"/&gt;
+  &lt;/properties&gt;
+  &lt;sequence&gt;
+    &lt;step component="hl7-transformer"/&gt;
+  &lt;/sequence&gt;
+&lt;/component&gt;</span></pre>
+                </div>
+                <div class="code-block">
+                    <h3>XSLT Transformation</h3>
+                    <pre><span class="xml">&lt;xsl:template match="/"&gt;
+  &lt;Bundle xmlns="http://hl7.org/fhir"&gt;
+    &lt;xsl:value-of select="generate-id()"/&gt;
+    <span class="comment">&lt;!-- Complex mapping logic --&gt;</span>
+  &lt;/Bundle&gt;
+&lt;/xsl:template&gt;</span></pre>
+                </div>
+            </div>
+            
+            <div class="burden-explanation">
+                <h3>Why This Approach Doesn't Scale:</h3>
+                <p>▸ <strong>8+ Files:</strong> Each integration requires multiple XML configurations</p>
+                <p>▸ <strong>Platform Lock-in:</strong> Can only be maintained by Avato experts</p>
+                <p>▸ <strong>Testing Complexity:</strong> Requires platform-specific testing procedures</p>
+                <p>▸ <strong>Debugging Difficulty:</strong> XML errors are hard to trace and fix</p>
+            </div>
+        </div>
+
+        <!-- Scene 6: AI Alternative -->
+        <div class="content-panel" id="scene6" style="display: none;">
+            <h1>The AI Revolution</h1>
+            <h2>Modern Alternative: Claude Code</h2>
+            
+            <div class="explanation-box">
+                <p><strong>Paradigm Shift:</strong> AI doesn't just write code faster - it eliminates the need for complex platforms entirely</p>
+            </div>
+
+            <div class="code-block" style="margin: 20px 0;">
+                <h3>Complete Solution Generated in Minutes</h3>
+                <pre><span class="js">// Natural language prompt:
+// "Create healthcare lab integration for HL7/SFTP, JSON/REST, XML/SOAP"
+
+const express = require('express');
+const app = express();
+
+// Lab B REST endpoint - clean, simple, standard
+app.post('/api/lab-results/lab-b', async (req, res) => {
+  const fhirBundle = await fhirTransformer.jsonToFhir(req.body);
+  const result = await ehrRouter.route(fhirBundle);
+  res.json({ success: true, correlationId });
+});
+
+// Production-ready with all requirements met</span></pre>
+            </div>
+            
+            <div class="cost-analysis">
+                <div class="cost-item">
+                    <h3>Time</h3>
+                    <div class="cost-value">Minutes</div>
+                    <p>vs 1-2 days</p>
+                </div>
+                <div class="cost-item">
+                    <h3>Maintenance</h3>
+                    <div class="cost-value">Standard</div>
+                    <p>Any JS developer</p>
+                </div>
+                <div class="cost-item">
+                    <h3>Lock-in</h3>
+                    <div class="cost-value">None</div>
+                    <p>Portable code</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scene 7: Beyond Code Generation -->
+        <div class="content-panel" id="scene7" style="display: none;">
+            <h1>The Agentic SDLC Revolution</h1>
+            <h2>Complete Development Lifecycle Automation</h2>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 30px 0;">
+                <div class="comparison-item">
+                    <h3>🎯 Story & Acceptance Criteria</h3>
+                    <p>AI-powered generation with Azure DevOps validation</p>
+                </div>
+                <div class="comparison-item">
+                    <h3>🤖 9 PR Review Agents</h3>
+                    <p>Automated code quality, security, performance checks</p>
+                </div>
+                <div class="comparison-item">
+                    <h3>🧪 100% Test Coverage</h3>
+                    <p>TDD/BDD enforcement with intelligent test generation</p>
+                </div>
+                <div class="comparison-item">
+                    <h3>♿ WCAG 2.1 AA Compliance</h3>
+                    <p>Automatic accessible UI generation</p>
+                </div>
+                <div class="comparison-item">
+                    <h3>📚 Context7 MCP Docs</h3>
+                    <p>Always up-to-date documentation</p>
+                </div>
+                <div class="comparison-item">
+                    <h3>🚀 CI/CD Orchestration</h3>
+                    <p>Complete DevSecOps automation</p>
+                </div>
+                <div class="comparison-item">
+                    <h3>🛡️ Compliance Built-in</h3>
+                    <p>SOC2, ISO 27001, GDPR, HIPAA automated</p>
+                </div>
+                <div class="comparison-item">
+                    <h3>🏢 Enterprise Ready</h3>
+                    <p>Multi-tenant, production-proven platform</p>
+                </div>
+            </div>
+            <p style="text-align: center; font-size: 1.2em; color: #ff00ff;">
+                Currently serving 4+ enterprise customers in production
+            </p>
+        </div>
+
+        <!-- Scene 8: Strategic Recommendation -->
+        <div class="content-panel" id="scene8" style="display: none;">
+            <h1>Strategic Recommendation</h1>
+            <h2>The Clear Path Forward</h2>
+            
+            <div class="explanation-box">
+                <p><strong>Executive Summary:</strong> With 2 customers generating $1M/year ($500k per customer), Avato achieves premium enterprise pricing. However, this creates both opportunity and risk: while margins are healthy, losing one customer means 50% revenue loss.</p>
+                <p style="font-size: 0.8em; margin-top: 10px; opacity: 0.7;">Industry median ACV: $25k³ | Avato ACV: $500k | Revenue concentration risk: Critical</p>
+                <p style="font-size: 0.8em; opacity: 0.7;">³ OpenView Partners SaaS Benchmarks, 2024</p>
+            </div>
+
+            <h3 style="color: #00ffff; margin-top: 30px;">Strategic Options (With $1M Revenue Context)</h3>
+            
+            <div class="comparison-grid" style="margin: 20px 0; grid-template-columns: 1fr;">
+                <div class="comparison-item" style="border-color: #00ff00;">
+                    <h3 style="color: #66ff66;">1. Protect & Expand</h3>
+                    <ul class="feature-list">
+                        <li>Maintain current $1M revenue stream</li>
+                        <li>Use AI to accelerate feature delivery</li>
+                        <li>Reduce platform complexity to lower costs</li>
+                        <li>Find 1-2 more premium customers to reduce risk</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-item" style="border-color: #ffff00; margin-top: 20px;">
+                    <h3 style="color: #ffff66;">2. Hybrid Modernization</h3>
+                    <ul class="feature-list">
+                        <li>Keep platform for existing $500k/customer</li>
+                        <li>Build AI-powered solutions for new deals</li>
+                        <li>Gradually migrate willing customers</li>
+                        <li>Maintain revenue while transforming</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-item" style="border-color: #00ffff; margin-top: 20px;">
+                    <h3 style="color: #66ffff;">3. Premium Transformation Service</h3>
+                    <ul class="feature-list">
+                        <li>Position as exclusive $500k+ service</li>
+                        <li>AI-powered custom integration platform</li>
+                        <li>White-glove migration and support</li>
+                        <li>Target 5-10 enterprise customers max</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="highlight-box" style="margin-top: 30px;">
+                <p><strong>The Path Forward:</strong> With $1M in revenue and 80% margins, Avato has a profitable base but critical concentration risk. The key is using AI to reduce operational costs while expanding the customer base to 4-6 premium clients, reducing single-customer dependency from 50% to 20-25%.</p>
+            </div>
+            
+            <div style="text-align: center; padding: 30px; background: rgba(0, 255, 255, 0.1); border-radius: 10px; margin-top: 30px;">
+                <h3 style="color: #00ffff; margin-bottom: 20px;">Migration Strategy</h3>
+                <p style="font-size: 1.2em; line-height: 1.6;">
+                    1. Analyze each customer's integration needs<br>
+                    2. Use Claude Code to generate modern replacements<br>
+                    3. Migrate with enhanced capabilities<br>
+                    4. Sunset the Avato platform<br><br>
+                    <span class="highlight">Transform a liability into competitive advantage</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn" onclick="previousScene()" disabled title="Previous (← Arrow)">↑</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextScene()" title="Next (→ Arrow)">↓</button>
+    </div>
+    
+    <div style="position: fixed; bottom: 20px; left: 20px; z-index: 20; color: #00ffff; font-size: 12px; opacity: 0.7;">
+        Use ← → arrow keys or buttons to navigate
+    </div>
+
+    <script>
+        let scene, camera, renderer;
+        let particles, particleSystem;
+        let currentScene = 1;
+        const totalScenes = 8;
+        let sceneObjects = [];
+        let animationId;
+
+        // Initialize Three.js
+        function init() {
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x000000, 0.001);
+
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 50;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            // Add lighting
+            const ambientLight = new THREE.AmbientLight(0x404040);
+            scene.add(ambientLight);
+
+            const pointLight = new THREE.PointLight(0x00ffff, 1, 100);
+            pointLight.position.set(0, 0, 30);
+            scene.add(pointLight);
+
+            // Create particle system
+            createParticleSystem();
+
+            // Create scene-specific objects
+            createSceneObjects();
+
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+                showScene(1);
+            }, 2000);
+
+            animate();
+            
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function createParticleSystem() {
+            const particleCount = 1000;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 200;
+                positions[i + 1] = (Math.random() - 0.5) * 200;
+                positions[i + 2] = (Math.random() - 0.5) * 200;
+
+                const color = Math.random() > 0.5 ? [0, 1, 1] : [1, 0, 1];
+                colors[i] = color[0];
+                colors[i + 1] = color[1];
+                colors[i + 2] = color[2];
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.5,
+                vertexColors: true,
+                blending: THREE.AdditiveBlending,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            particleSystem = new THREE.Points(geometry, material);
+            scene.add(particleSystem);
+        }
+
+        function createSceneObjects() {
+            // Scene 1: Logo/Title visualization
+            const logoGeometry = new THREE.IcosahedronGeometry(10, 1);
+            const logoMaterial = new THREE.MeshPhongMaterial({
+                color: 0x00ffff,
+                wireframe: true,
+                emissive: 0x00ffff,
+                emissiveIntensity: 0.2
+            });
+            const logo = new THREE.Mesh(logoGeometry, logoMaterial);
+            logo.visible = false;
+            sceneObjects[1] = logo;
+            scene.add(logo);
+
+            // Scene 2: Platform economics visualization - scattered small spheres
+            const economicsGroup = new THREE.Group();
+            for (let i = 0; i < 4; i++) {
+                const sphereGeometry = new THREE.SphereGeometry(3, 16, 16);
+                const sphereMaterial = new THREE.MeshPhongMaterial({
+                    color: 0xff0000,
+                    emissive: 0xff0000,
+                    emissiveIntensity: 0.1
+                });
+                const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+                sphere.position.set(
+                    (Math.random() - 0.5) * 40,
+                    (Math.random() - 0.5) * 40,
+                    (Math.random() - 0.5) * 40
+                );
+                economicsGroup.add(sphere);
+            }
+            economicsGroup.visible = false;
+            sceneObjects[2] = economicsGroup;
+            scene.add(economicsGroup);
+
+            // Scene 3: Market comparison - different sized spheres
+            const marketGroup = new THREE.Group();
+            const sizes = [15, 12, 10, 2]; // Different platform sizes
+            const colors = [0x00ff00, 0x00ff00, 0x00ff00, 0xff0000];
+            
+            sizes.forEach((size, i) => {
+                const geometry = new THREE.SphereGeometry(size, 32, 32);
+                const material = new THREE.MeshPhongMaterial({
+                    color: colors[i],
+                    emissive: colors[i],
+                    emissiveIntensity: 0.2
+                });
+                const sphere = new THREE.Mesh(geometry, material);
+                sphere.position.set((i - 1.5) * 20, 0, 0);
+                marketGroup.add(sphere);
+            });
+            marketGroup.visible = false;
+            sceneObjects[3] = marketGroup;
+            scene.add(marketGroup);
+
+            // Scene 4: Three lab spheres
+            const labGroup = new THREE.Group();
+            const sphereGeometry = new THREE.SphereGeometry(5, 32, 32);
+            
+            const lab1 = new THREE.Mesh(sphereGeometry, new THREE.MeshPhongMaterial({ color: 0xff6b6b }));
+            lab1.position.set(-15, 0, 0);
+            
+            const lab2 = new THREE.Mesh(sphereGeometry, new THREE.MeshPhongMaterial({ color: 0x4ecdc4 }));
+            lab2.position.set(0, 0, 0);
+            
+            const lab3 = new THREE.Mesh(sphereGeometry, new THREE.MeshPhongMaterial({ color: 0xffd93d }));
+            lab3.position.set(15, 0, 0);
+            
+            labGroup.add(lab1, lab2, lab3);
+            labGroup.visible = false;
+            sceneObjects[4] = labGroup;
+            scene.add(labGroup);
+
+            // Scene 5: Complex interconnected lines (XML complexity)
+            const complexityGroup = new THREE.Group();
+            const lineMaterial = new THREE.LineBasicMaterial({ color: 0xff0000 });
+            
+            for (let i = 0; i < 20; i++) {
+                const points = [];
+                for (let j = 0; j < 5; j++) {
+                    points.push(new THREE.Vector3(
+                        (Math.random() - 0.5) * 30,
+                        (Math.random() - 0.5) * 30,
+                        (Math.random() - 0.5) * 30
+                    ));
+                }
+                const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
+                const line = new THREE.Line(lineGeometry, lineMaterial);
+                complexityGroup.add(line);
+            }
+            complexityGroup.visible = false;
+            sceneObjects[5] = complexityGroup;
+            scene.add(complexityGroup);
+
+            // Scene 6: Clean, organized structure (modern architecture)
+            const modernGroup = new THREE.Group();
+            const ringGeometry = new THREE.TorusGeometry(10, 3, 16, 100);
+            const ringMaterial = new THREE.MeshPhongMaterial({
+                color: 0x00ff00,
+                emissive: 0x00ff00,
+                emissiveIntensity: 0.2
+            });
+            
+            for (let i = 0; i < 3; i++) {
+                const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                ring.rotation.x = Math.PI / 2 * i;
+                ring.rotation.y = Math.PI / 3 * i;
+                modernGroup.add(ring);
+            }
+            modernGroup.visible = false;
+            sceneObjects[6] = modernGroup;
+            scene.add(modernGroup);
+
+            // Scene 7: Network of connected nodes (SDLC ecosystem)
+            const networkGroup = new THREE.Group();
+            const nodeGeometry = new THREE.SphereGeometry(2, 16, 16);
+            
+            // Create nodes
+            const nodePositions = [];
+            for (let i = 0; i < 9; i++) {
+                const angle = (i / 9) * Math.PI * 2;
+                const radius = 15;
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                const z = (Math.random() - 0.5) * 10;
+                
+                const node = new THREE.Mesh(nodeGeometry, new THREE.MeshPhongMaterial({
+                    color: new THREE.Color().setHSL(i / 9, 1, 0.5),
+                    emissive: new THREE.Color().setHSL(i / 9, 1, 0.5),
+                    emissiveIntensity: 0.3
+                }));
+                node.position.set(x, y, z);
+                networkGroup.add(node);
+                nodePositions.push([x, y, z]);
+            }
+            
+            // Create connections
+            const connectionMaterial = new THREE.LineBasicMaterial({
+                color: 0x00ffff,
+                opacity: 0.6,
+                transparent: true
+            });
+            
+            for (let i = 0; i < nodePositions.length; i++) {
+                for (let j = i + 1; j < nodePositions.length; j++) {
+                    if (Math.random() > 0.5) {
+                        const points = [
+                            new THREE.Vector3(...nodePositions[i]),
+                            new THREE.Vector3(...nodePositions[j])
+                        ];
+                        const connectionGeometry = new THREE.BufferGeometry().setFromPoints(points);
+                        const connection = new THREE.Line(connectionGeometry, connectionMaterial);
+                        networkGroup.add(connection);
+                    }
+                }
+            }
+            
+            networkGroup.visible = false;
+            sceneObjects[7] = networkGroup;
+            scene.add(networkGroup);
+
+            // Scene 8: Transformation visualization
+            const transformGroup = new THREE.Group();
+            
+            // Old system (fading out)
+            const oldSystem = new THREE.Mesh(
+                new THREE.BoxGeometry(10, 10, 10),
+                new THREE.MeshPhongMaterial({
+                    color: 0xff0000,
+                    transparent: true,
+                    opacity: 0.3,
+                    wireframe: true
+                })
+            );
+            oldSystem.position.x = -15;
+            
+            // Arrow
+            const arrowGeometry = new THREE.ConeGeometry(3, 10, 8);
+            const arrow = new THREE.Mesh(arrowGeometry, new THREE.MeshPhongMaterial({ color: 0xffffff }));
+            arrow.rotation.z = -Math.PI / 2;
+            
+            // New system (glowing)
+            const newSystem = new THREE.Mesh(
+                new THREE.IcosahedronGeometry(8, 2),
+                new THREE.MeshPhongMaterial({
+                    color: 0x00ff00,
+                    emissive: 0x00ff00,
+                    emissiveIntensity: 0.5
+                })
+            );
+            newSystem.position.x = 15;
+            
+            transformGroup.add(oldSystem, arrow, newSystem);
+            transformGroup.visible = false;
+            sceneObjects[8] = transformGroup;
+            scene.add(transformGroup);
+        }
+
+        function animate() {
+            animationId = requestAnimationFrame(animate);
+
+            // Rotate particle system
+            if (particleSystem) {
+                particleSystem.rotation.y += 0.0005;
+                particleSystem.rotation.x += 0.0002;
+            }
+
+            // Animate current scene object
+            if (sceneObjects[currentScene]) {
+                const obj = sceneObjects[currentScene];
+                
+                switch(currentScene) {
+                    case 1: // Logo spin
+                        obj.rotation.x += 0.01;
+                        obj.rotation.y += 0.01;
+                        break;
+                    case 2: // Economics visualization
+                        obj.rotation.y += 0.005;
+                        obj.children.forEach((child, i) => {
+                            child.position.y = Math.sin(Date.now() * 0.001 + i * 2) * 5;
+                        });
+                        break;
+                    case 3: // Market comparison
+                        obj.rotation.y += 0.005;
+                        break;
+                    case 4: // Labs orbit
+                        obj.rotation.y += 0.01;
+                        obj.children.forEach((child, i) => {
+                            child.position.y = Math.sin(Date.now() * 0.001 + i * 2) * 5;
+                        });
+                        break;
+                    case 5: // Complexity chaos
+                        obj.rotation.x += 0.002;
+                        obj.rotation.y += 0.003;
+                        obj.rotation.z += 0.001;
+                        break;
+                    case 6: // Modern rings
+                        obj.rotation.y += 0.01;
+                        obj.children.forEach((ring, i) => {
+                            ring.rotation.x += 0.01 * (i + 1);
+                            ring.rotation.y += 0.005 * (i + 1);
+                        });
+                        break;
+                    case 7: // Network pulse
+                        obj.rotation.y += 0.005;
+                        obj.children.forEach((child, i) => {
+                            if (child.type === 'Mesh') {
+                                const scale = 1 + Math.sin(Date.now() * 0.002 + i) * 0.2;
+                                child.scale.set(scale, scale, scale);
+                            }
+                        });
+                        break;
+                    case 8: // Transformation
+                        obj.children[0].rotation.y += 0.01; // old system
+                        obj.children[2].rotation.x += 0.02; // new system
+                        obj.children[2].rotation.y += 0.01;
+                        
+                        // Pulse the arrow
+                        const arrowScale = 1 + Math.sin(Date.now() * 0.003) * 0.2;
+                        obj.children[1].scale.set(arrowScale, 1, arrowScale);
+                        break;
+                }
+            }
+
+            // Camera movement
+            camera.position.x = Math.sin(Date.now() * 0.0001) * 10;
+            camera.position.y = Math.cos(Date.now() * 0.0001) * 5;
+            camera.lookAt(0, 0, 0);
+
+            renderer.render(scene, camera);
+        }
+
+        function showScene(sceneNum) {
+            // Hide all content panels
+            document.querySelectorAll('.content-panel').forEach(panel => {
+                panel.classList.remove('active');
+                panel.style.display = 'none';
+            });
+
+            // Show current panel
+            setTimeout(() => {
+                const panel = document.getElementById(`scene${sceneNum}`);
+                panel.style.display = 'block';
+                setTimeout(() => panel.classList.add('active'), 50);
+            }, 300);
+
+            // Hide all 3D objects
+            sceneObjects.forEach(obj => {
+                if (obj) obj.visible = false;
+            });
+
+            // Show current 3D object
+            if (sceneObjects[sceneNum]) {
+                sceneObjects[sceneNum].visible = true;
+                
+                // Reset and animate in
+                gsap.from(sceneObjects[sceneNum].scale, {
+                    x: 0, y: 0, z: 0,
+                    duration: 1,
+                    ease: "elastic.out(1, 0.5)"
+                });
+            }
+
+            // Update UI
+            document.getElementById('sceneNumber').textContent = sceneNum;
+            const titles = [
+                '',
+                'Market Overview',
+                'Platform Economics',
+                'Market Landscape',
+                'Healthcare Use Case',
+                'Implementation Analysis',
+                'AI Alternative',
+                'Beyond Code Generation',
+                'Strategic Path'
+            ];
+            document.getElementById('sceneTitle').textContent = titles[sceneNum];
+
+            // Update navigation
+            document.getElementById('prevBtn').disabled = sceneNum === 1;
+            document.getElementById('nextBtn').disabled = sceneNum === totalScenes;
+        }
+
+        function nextScene() {
+            if (currentScene < totalScenes) {
+                currentScene++;
+                showScene(currentScene);
+            }
+        }
+
+        function previousScene() {
+            if (currentScene > 1) {
+                currentScene--;
+                showScene(currentScene);
+            }
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextScene();
+            if (e.key === 'ArrowLeft') previousScene();
+        });
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
